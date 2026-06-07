@@ -47,9 +47,13 @@ const routes: RouteRecordRaw[] = [
     component: HomeView,
   },
   {
-    path:      '/post/:id',   // :id is a dynamic segment — e.g. /post/3, /post/42
+    path:      '/post/:id',   // :id is a UUID string
     name:      'post-detail',
     component: PostDetailView,
+    beforeEnter: (to) => {
+      const id = to.params.id as string
+      if (!id) return '/404'
+    },
   },
   {
     path:      '/:pathMatch(.*)*',  // catch-all — matches any URL not defined above
