@@ -1,23 +1,25 @@
 <template>
   <div>
-    <div class="page-header">
-      <p class="eyebrow">All Articles</p>
-      <h1 class="page-title">Blog App Vue</h1>
-      <p class="page-meta">{{ posts.length }} posts</p>
+    <div class="mb-12 pb-6 border-b-2 border-zinc-900">
+      <p class="text-xs tracking-widest text-zinc-600 uppercase mb-2">All Articles</p>
+      <h1 class="text-4xl font-normal mb-2">Blog App Vue</h1>
+      <p class="text-zinc-600 text-sm">{{ posts.length }} posts</p>
     </div>
 
-    <div class="posts-list">
+    <div class="space-y-6">
       <article
         v-for="post in posts"
         :key="post.id"
-        class="post-card"
+        class="grid grid-cols-[3rem_1fr] gap-6 py-6 border-b border-zinc-200 hover:bg-zinc-50 px-4 rounded transition-colors"
       >
-        <span class="post-num">{{ String(post.id).padStart(2, '0') }}</span>
+        <div class="text-xs text-zinc-400 pt-1">
+          {{ post.id.substring(0, 8) }}
+        </div>
 
-        <div class="post-content">
-          <h2 class="post-title">{{ capitalize(post.title) }}</h2>
-          <p  class="post-excerpt">{{ excerpt(post.body) }}</p>
-          <RouterLink :to="`/post/${post.id}`" class="read-link">
+        <div>
+          <h2 class="text-xl font-normal mb-3 leading-snug">{{ capitalize(post.title) }}</h2>
+          <p class="text-sm text-zinc-700 mb-3 leading-relaxed">{{ excerpt(post.content) }}</p>
+          <RouterLink :to="`/post/${post.id}`" class="text-xs tracking-widest uppercase border-b border-current pb-0.5 hover:text-zinc-600 transition-colors">
             Read more →
           </RouterLink>
         </div>
@@ -28,15 +30,16 @@
 
 <script setup lang="ts">
 import { RouterLink } from 'vue-router'
-import type { Post } from '../types/post.ts'
+import type { Post, PaginatedResponse } from '../types/post.ts'
 
-const res = await fetch('https://jsonplaceholder.typicode.com/posts?_limit=20')
+const res = await fetch('https://api.oluwasetemi.dev/posts')
 
 if (!res.ok) {
   throw new Error('Could not load posts. Please check your connection.')
 }
 
-const posts: Post[] = await res.json()
+const json: PaginatedResponse<Post> = await res.json()
+const posts: Post[] = json.data
 
 // ── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -49,70 +52,3 @@ function excerpt(body: string): string {
   return words.slice(0, 25).join(' ') + '…'
 }
 </script>
-
-<style scoped>
-.page-header {
-  margin-bottom: 3rem;
-  padding-bottom: 1.5rem;
-  border-bottom: 2px solid #1a1a1a;
-}
-
-.eyebrow {
-  font-size: 0.7rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: #888;
-  margin-bottom: 0.5rem;
-}
-
-.page-title {
-  font-size: 2.5rem;
-  font-weight: normal;
-  margin-bottom: 0.4rem;
-}
-
-.page-meta { color: #888; font-size: 0.85rem; }
-
-.posts-list { display: flex; flex-direction: column; }
-
-.post-card {
-  display: grid;
-  grid-template-columns: 3rem 1fr;
-  gap: 1.5rem;
-  padding: 2rem 0;
-  border-bottom: 1px solid #e5e5e5;
-  align-items: start;
-}
-
-.post-num {
-  font-size: 0.8rem;
-  color: #bbb;
-  padding-top: 0.25rem;
-  font-variant-numeric: tabular-nums;
-}
-
-.post-title {
-  font-size: 1.3rem;
-  font-weight: normal;
-  margin-bottom: 0.6rem;
-  line-height: 1.3;
-}
-
-.post-excerpt {
-  font-size: 0.9rem;
-  color: #555;
-  margin-bottom: 0.75rem;
-  line-height: 1.6;
-}
-
-.read-link {
-  font-size: 0.75rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: #1a1a1a;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 1px;
-  transition: color 0.2s;
-}
-.read-link:hover { color: #c8913a; }
-</style>
